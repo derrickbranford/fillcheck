@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FillCheck · what did your Solana swaps really cost?</title>
+<meta name="description" content="FillCheck prices every swap in a Solana wallet against the CoinGecko market price at that minute and adds up the hidden cost of slippage, price impact and fees." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <div class="brand">FillCheck</div>
+  <p class="tag">What did your Solana swaps <i>really</i> cost? Every fill, priced against the market at that minute.</p>
+</header>
+<main>
+  <form id="f" class="card">
+    <label>Solana wallet address
+      <input id="wallet" required placeholder="e.g. 6UVY…f52a" autocomplete="off" spellcheck="false" />
+    </label>
+    <label class="small">Recent transactions to scan
+      <select id="limit"><option>25</option><option selected>50</option><option>100</option></select>
+    </label>
+    <div class="row">
+      <button type="submit">Check my fills</button>
+      <button type="button" id="connect" class="ghost">Use connected wallet</button>
+    </div>
+    <p class="hint">Read-only. FillCheck only reads public chain data. It never asks for a signature.</p>
+  </form>
+
+  <div id="progress" class="hint"></div>
+
+  <section id="summary" class="kpis" hidden></section>
+  <section id="chart-wrap" class="card" hidden>
+    <h2>Cost per trade <small>basis points vs market price at the fill minute · red = paid more than market</small></h2>
+    <svg id="chart" viewBox="0 0 1000 220" preserveAspectRatio="none"></svg>
+  </section>
+  <section id="pairs-wrap" class="card" hidden>
+    <h2>By pair</h2>
+    <table id="pairs"><thead><tr><th>Pair</th><th>Trades</th><th>Volume</th><th>Hidden cost</th><th>Avg</th></tr></thead><tbody></tbody></table>
+  </section>
+  <section id="trades-wrap" class="card" hidden>
+    <h2>Every swap</h2>
+    <div class="table-wrap"><table id="trades"><thead><tr><th>Time (UTC)</th><th>Sold</th><th>Bought</th><th>Market value sold</th><th>Market value received</th><th>Hidden cost</th><th>bps</th><th>Network fee</th><th>Tx</th></tr></thead><tbody></tbody></table></div>
+    <p class="hint" id="skipped"></p>
+  </section>
+
+  <section class="card method">
+    <h2>How it works</h2>
+    <ol>
+      <li>FillCheck reads the wallet's recent transactions from Solana and finds swaps: one token out, one token in. Network fees and token-account rent are kept out of the swap legs.</li>
+      <li>For each token it looks up the token's deepest Solana pool, then takes the <b>1-minute candle close</b> at the moment the swap landed. That data comes from the CoinGecko onchain API.</li>
+      <li><b>Hidden cost = market value of what you sold − market value of what you received.</b> This total includes DEX fees, price impact, slippage, MEV and aggregator or frontend fees. The network fee is shown separately.</li>
+      <li>Results are shown in basis points so trades of any size can be compared, then grouped by pair, with the worst fills surfaced.</li>
+    </ol>
+    <p class="hint">Caveats: a 1-minute close is a reference, not the exact mid-price at your fill, so very small costs (±10 bps) are within noise. Tokens with thin or no pools are skipped and listed. Multi-hop or multi-asset transactions are skipped. Not financial or tax advice.</p>
+  </section>
+</main>
+<footer><span id="src">Data by CoinGecko API</span> · Chain data: Solana RPC · Built for the Long Tail hackathon (Trading &amp; Financial Markets track)</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

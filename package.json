@@ -1,0 +1,13 @@
+{
+  "type": "module",
+  "name": "fillcheck",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dev": "wrangler pages dev public",
+    "build:worker": "node scripts/build_worker.mjs",
+    "deploy": "wrangler pages deploy public --project-name fillcheck"
+  },
+  "devDependencies": { "wrangler": "^4" }
+}
