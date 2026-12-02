@@ -6,6 +6,8 @@ Wallets and aggregators show you a quote. FillCheck shows you what you actually 
 
 Built for the **Long Tail hackathon, Trading & Financial Markets track** (CoinGecko API). Built from scratch starting 1 Dec 2026; see the git history.
 
+**Live demo:** https://fillcheck.pages.dev
+
 ![FillCheck report](docs/screenshot.png)
 
 ## What it does
@@ -65,6 +67,7 @@ npx wrangler pages secret put CG_KEY_TYPE --project-name fillcheck   # pro | dem
 
 - `hidden cost = market value of what you sold − market value of what you received`, both at the 1-minute close of the fill minute.
 - A 1-minute close is a reference price, not the exact mid at your fill. Costs under about 10 bps are within noise.
+- Swaps from the last few minutes can be re-priced on a later run as candles for that minute settle. Re-run after about 10 minutes for final numbers.
 - Thin tokens with no recent candle (more than 1 h gap) are listed as "not priced".
 - Multi-hop transactions that leave more than one token changed, and liquidity add/remove transactions, are skipped.
 - The public RPC is rate-limited. Use a dedicated RPC for scanning large histories.
