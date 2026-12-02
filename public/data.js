@@ -7,12 +7,17 @@ export const dataSource = () => source;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+let proxyDown = false; // set once the keyless proxy is unavailable or rate-limited, so we stop doubling requests
+
 async function cg(path, tries = 4) {
   for (let a = 0; a < tries; a++) {
     try {
-      let r = await fetch(`/api/cg/${path}`).catch(() => null);
+      let r = proxyDown ? null : await fetch(`/api/cg/${path}`).catch(() => null);
       if (r && r.ok) { source = r.headers.get('x-data-source') || 'CoinGecko API'; return r.json(); }
-      if (!r || r.status === 404 || r.status >= 500) { // no proxy (local file / static host) or proxy blocked
+      if (!r || r.status === 404 || r.status === 429 || r.status >= 500) {
+        // No proxy (static host), or the keyless proxy shares Cloudflare's egress IP and is rate-limited:
+        // call the public endpoint straight from the browser (CORS enabled).
+        if (r && (r.status === 404 || (r.status === 429 && !/CoinGecko API$/.test(r.headers.get('x-data-source') || '')))) proxyDown = true;
         r = await fetch(`${DIRECT_GT}/${path}`);
         if (r.ok) { source = 'GeckoTerminal public API (CoinGecko)'; return r.json(); }
       }
